@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OVA: Geometría y Trigonometría</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cyan: { 400: '#22d3ee', 900: '#164e63' },
+                        gray: { 50: '#f9fafb', 700: '#374151' },
+                        brandBlue: '#1d4ed8',
+                        brandOrange: '#f97316'
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        #ova-root {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif !important;
+            background-color: #f9fafb !important;
+            color: #374151 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            line-height: 1.6 !important;
+            box-sizing: border-box !important;
+        }
+        #ova-root h1, #ova-root h2, #ova-root h3, #ova-root p, #ova-root div {
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Nav Button Styles */
+        .nav-btn {
+            border: 1px solid rgba(255,255,255,0.4) !important;
+            border-radius: 8px !important;
+            transition: all 0.3s ease !important;
+            background-color: transparent !important;
+            color: white !important;
+            padding: 0.5rem 1rem !important;
+        }
+        .nav-btn:hover {
+            background-color: rgba(255,255,255,0.2) !important;
+            box-shadow: 0 0 8px rgba(255,255,255,0.5) !important;
+        }
+        .nav-btn.active {
+            background-color: #ffffff !important;
+            color: #1d4ed8 !important;
+            border-color: #ffffff !important;
+            font-weight: 700 !important;
+        }
+
+        /* AI Assistant Animations (Orange) */
+        @keyframes pulse-orange {
+            0% { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(249, 115, 22, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0); }
+        }
+        .pulse-ring.active {
+            animation: pulse-orange 1.5s infinite !important;
+        }
+        .equalizer-bar {
+            width: 6px !important;
+            height: 10px !important;
+            background-color: #f97316 !important;
+            border-radius: 3px !important;
+            transition: height 0.1s ease !important;
+        }
+        .equalizer-bar.active:nth-child(1) { animation: eq 0.5s infinite alternate !important; }
+        .equalizer-bar.active:nth-child(2) { animation: eq 0.4s infinite alternate-reverse !important; }
+        .equalizer-bar.active:nth-child(3) { animation: eq 0.6s infinite alternate !important; }
+        .equalizer-bar.active:nth-child(4) { animation: eq 0.3s infinite alternate-reverse !important; }
+        .equalizer-bar.active:nth-child(5) { animation: eq 0.5s infinite alternate !important; }
+        @keyframes eq {
+            0% { height: 5px; }
+            100% { height: 25px; }
+        }
+
+        /* Progressive Disclosure Reveal */
+        .reveal {
+            opacity: 0 !important;
+            transform: translateY(20px) !important;
+            transition: all 0.6s ease-out !important;
+        }
+        .reveal.active {
+            opacity: 1 !important;
+            transform: translateY(0) !important;
+        }
+
+        /* Interactive Components */
+        .card-hover {
+            transition: transform 0.3s ease, box-shadow 0.3s ease !important;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px) !important;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05) !important;
+        }
+        .section-content { display: none; }
+        .section-content.active { display: block; animation: fadeIn 0.5s; }
+        @keyframes fadeIn { from {opacity: 0;} to {opacity: 1;} }
+
+        /* Map Grid */
+        .map-grid {
+            display: grid !important;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)) !important;
+            gap: 1.5rem !important;
+        }
+
+        .tab-btn.active { border-bottom: 2px solid #164e63 !important; font-weight: bold !important; color: #164e63 !important; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.3s; }
+    </style>
+</head>
+<body>
+<div id="ova-root" class="relative min-h-screen flex flex-col">
+
+    <header class="bg-cyan-900 w-full fixed top-0 z-50 flex items-center justify-between p-4 shadow-lg transition-all" style="height: 70px !important;">
+        <div class="flex items-center gap-2">
+            <i data-lucide="compass" class="text-cyan-400"></i>
+            <h1 class="text-white text-xl font-bold tracking-wide mt-1">OVA: Geometría</h1>
+        </div>
+        
+        <nav class="hidden md:flex gap-3" id="desktop-nav">
+            <button class="nav-btn active" onclick="switchSection('inicio')">Inicio</button>
+            <button class="nav-btn" onclick="switchSection('teoria')">Teoría</button>
+            <button class="nav-btn" onclick="switchSection('mapa')">Mapa</button>
+            <button class="nav-btn" onclick="switchSection('evaluacion')">Evaluación</button>
+            <button class="nav-btn" onclick="switchSection('reflexion')">Reflexión</button>
+        </nav>
+
+        <button class="md:hidden text-white" onclick="toggleMobileMenu()">
+            <i data-lucide="menu"></i>
+        </button>
+    </header>
+
+    <div id="mobile-menu" class="hidden fixed top-[70px] left-0 w-full bg-cyan-900 z-40 flex-col p-4 gap-2 shadow-lg border-t border-cyan-800">
+        <button class="nav-btn active" onclick="switchSection('inicio'); toggleMobileMenu()">Inicio</button>
+        <button class="nav-btn" onclick="switchSection('teoria'); toggleMobileMenu()">Teoría</button>
+        <button class="nav-btn" onclick="switchSection('mapa'); toggleMobileMenu()">Mapa</button>
+        <button class="nav-btn" onclick="switchSection('evaluacion'); toggleMobileMenu()">Evaluación</button>
+        <button class="nav-btn" onclick="switchSection('reflexion'); toggleMobileMenu()">Reflexión</button>
+    </div>
+
+    <div class="flex pt-[70px] min-h-screen w-full">
+        
+        <aside class="w-full md:w-72 bg-white border-r border-gray-200 flex flex-col items-center p-6 shadow-md md:fixed z-30 md:h-[calc(100vh-70px)] overflow-y-auto">
+            <div class="relative mb-4 mt-2">
+                <div id="pulse-ring" class="pulse-ring absolute inset-0 rounded-full"></div>
+                <div class="w-28 h-28 rounded-full relative z-10 bg-gray-50 border-4 border-cyan-400 flex items-center justify-center overflow-hidden shadow-inner">
+                    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+                        <circle cx="50" cy="50" r="50" fill="#164e63"/>
+                        <circle cx="50" cy="40" r="22" fill="#22d3ee"/>
+                        <path d="M20 95 Q 50 55 80 95" stroke="#22d3ee" stroke-width="10" fill="none"/>
+                        <circle cx="41" cy="38" r="4" fill="#164e63"/>
+                        <circle cx="59" cy="38" r="4" fill="#164e63"/>
+                        <rect x="45" y="50" width="10" height="4" fill="#164e63" rx="2"/>
+                    </svg>
+                </div>
+            </div>
+            
+            <h2 class="text-xl font-extrabold text-cyan-900 mt-2 mb-4 tracking-tight">Guía IA</h2>
+            
+            <div class="flex space-x-1.5 mb-6 h-8 items-end justify-center">
+                <div class="equalizer-bar"></div>
+                <div class="equalizer-bar"></div>
+                <div class="equalizer-bar"></div>
+                <div class="equalizer-bar"></div>
+                <div class="equalizer-bar"></div>
+            </div>
+            
+            <div class="w-full flex flex-col gap-3">
+                <label class="text-xs font-semibold text-gray-500 uppercase">Voz del Asistente:</label>
+                <select id="voice-select" class="w-full mb-4 p-2 text-sm border border-gray-300 rounded bg-gray-50 text-gray-700 outline-none focus:border-cyan-400"></select>
+                
+                <button onclick="playResumen()" class="flex items-center justify-center gap-2 w-full bg-cyan-900 hover:bg-cyan-800 text-white font-bold py-3 px-4 rounded-lg transition-colors shadow">
+                    <i data-lucide="sparkles" class="w-5 h-5"></i> Resumen
+                </button>
+                <button onclick="playLectura()" class="flex items-center justify-center gap-2 w-full bg-cyan-400 hover:bg-cyan-500 text-cyan-900 font-bold py-3 px-4 rounded-lg transition-colors shadow">
+                    <i data-lucide="book-open" class="w-5 h-5"></i> Lectura
+                </button>
+                <button onclick="stopAudio()" class="flex items-center justify-center gap-2 w-full bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-3 px-4 rounded-lg transition-colors shadow">
+                    <i data-lucide="square" class="w-5 h-5"></i> Detener
+                </button>
+            </div>
+        </aside>
+
+        <main class="flex-1 p-6 md:p-10 md:ml-72 bg-gray-50 w-full overflow-x-hidden">
+            
+            <section id="inicio" class="section-content active">
+                <div class="max-w-4xl mx-auto">
+                    <div class="mb-8 reveal">
+                        <h2 class="text-3xl font-extrabold text-cyan-900 mb-2 border-b-2 border-cyan-400 pb-2 inline-block">Introducción</h2>
+                    </div>
+                    
+                    <div id="text-inicio" class="text-gray-700 text-lg text-justify mb-8 reveal bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                        <p class="mb-4">La geometría y la trigonometría son herramientas fundamentales para resolver problemas tanto en las matemáticas como en situaciones de la vida cotidiana. Según el documento estudiado, estas disciplinas permiten enfrentar desafíos reales, fomentando la rigurosidad y precisión en el uso de conceptos matemáticos. El aprendizaje de estas ciencias requiere dedicación personal, pero ofrece a cambio conocimientos invaluables para diversas áreas técnicas y científicas[cite: 1740, 1741, 1743, 1744].</p>
+                        
+                        <p class="mb-4">El concepto de semejanza de figuras planas es uno de los primeros pasos para comprender cómo las formas interactúan en el espacio. Cuando hablamos de semejanza, nos referimos a figuras que poseen la misma forma pero diferente tamaño. En matemáticas, esto se asocia intrínsecamente con la proporcionalidad. Por ejemplo, un mapa a escala o una fotografía son representaciones proporcionales de la realidad. Si multiplicamos o dividimos las dimensiones originales por un valor constante, obtenemos una figura ampliada o reducida, pero esencialmente semejante a la original[cite: 1746, 1747, 1748, 1750].</p>
+                        
+                        <p>Este principio de proporcionalidad es la base para comprender otras herramientas más avanzadas. Nos prepara para explorar cómo calcular alturas inaccesibles, distancias geográficas y aplicaciones en topografía. A lo largo de este objeto virtual de aprendizaje, revisaremos desde la escala numérica y el Teorema General de Thales, hasta adentrarnos en las razones trigonométricas fundamentales en el triángulo rectángulo. El objetivo principal es descubrir cómo estas herramientas matemáticas no son abstractas, sino que forman parte activa de nuestra vida, facilitando la comprensión y resolución de problemas físicos concretos[cite: 1741, 1812].</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 reveal">
+                        <div class="bg-cyan-900 text-white p-5 rounded-xl card-hover">
+                            <i data-lucide="scaling" class="w-8 h-8 text-cyan-400 mb-3"></i>
+                            <h4 class="font-bold text-lg mb-2">Escalas Numéricas</h4>
+                            <p class="text-sm opacity-90">Representación proporcional de la realidad (ej. 1:40) fundamental para la elaboración de mapas y planos arquitectónicos.</p>
+                        </div>
+                        <div class="bg-white border-2 border-cyan-400 p-5 rounded-xl card-hover">
+                            <i data-lucide="copy" class="w-8 h-8 text-cyan-900 mb-3"></i>
+                            <h4 class="font-bold text-lg text-cyan-900 mb-2">Semejanza</h4>
+                            <p class="text-sm text-gray-600">Figuras con idéntica forma pero proporciones distintas, un concepto base que antecede al análisis trigonométrico.</p>
+                        </div>
+                        <div class="bg-cyan-900 text-white p-5 rounded-xl card-hover">
+                            <i data-lucide="mountain-snow" class="w-8 h-8 text-cyan-400 mb-3"></i>
+                            <h4 class="font-bold text-lg mb-2">Aplicación Real</h4>
+                            <p class="text-sm opacity-90">El documento enfatiza que la trigonometría se aplica directamente en topografía y resolución de distancias inaccesibles.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="teoria" class="section-content">
+                <div class="max-w-4xl mx-auto">
+                    <div class="mb-8 reveal">
+                        <h2 class="text-3xl font-extrabold text-cyan-900 mb-2 border-b-2 border-cyan-400 pb-2 inline-block">Marco Teórico</h2>
+                    </div>
+
+                    <div id="text-teoria" class="text-gray-700 text-lg text-justify mb-8 reveal bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                        <p class="mb-4">El Teorema General de Thales establece que, si tres o más rectas paralelas intersecan a dos o más rectas cualesquiera, determinan sobre estas segmentos proporcionales entre sí. Esta base de semejanza nos permite extender el análisis al triángulo rectángulo mediante la trigonometría[cite: 1798]. Un triángulo rectángulo contiene un ángulo de 90 grados y dos ángulos agudos. El lado opuesto al ángulo recto es la hipotenusa, y los otros dos lados se denominan catetos. En este contexto, el Teorema de Pitágoras dicta que el cuadrado de la hipotenusa es igual a la suma de los cuadrados de los catetos ($a^2+b^2=c^2$)[cite: 1813].</p>
+                        
+                        <div class="my-6 flex justify-center w-full bg-cyan-50 p-4 rounded-lg border border-cyan-100">
+                                                    </div>
+
+                        <p class="mb-4">La trigonometría establece razones entre estos lados. Las razones asociadas a un ángulo agudo alfa son seis. El Seno de alfa se define como la razón entre el cateto opuesto y la hipotenusa. El Coseno relaciona el cateto adyacente con la hipotenusa. La Tangente es la razón entre el cateto opuesto y el cateto adyacente. Existen también sus identidades inversas: la Cosecante, la Secante y la Cotangente[cite: 1818, 1819].</p>
+                        
+                        <p>Además de estas razones, es crucial entender cómo se miden los ángulos. Usualmente utilizamos los grados sexagesimales, donde una vuelta completa equivale a 360 grados. Otra medida fundamental es el radián, que corresponde al ángulo que subtiende un arco de igual longitud al radio. Es importante saber que 360 grados equivalen a $2\pi$ radianes. Estos conceptos unificados permiten calcular áreas, medir distancias topográficas y modelar matemáticamente nuestro entorno[cite: 1843, 1847, 1851].</p>
+                    </div>
+
+                    <div class="reveal mt-8 bg-white rounded-xl shadow p-4 border border-gray-200">
+                        <div class="flex border-b border-gray-200 mb-4">
+                            <button class="tab-btn active py-2 px-4 text-gray-600 focus:outline-none transition-colors hover:text-cyan-900" onclick="openTab(event, 'tab-pitagoras')">Pitágoras</button>
+                            <button class="tab-btn py-2 px-4 text-gray-600 focus:outline-none transition-colors hover:text-cyan-900" onclick="openTab(event, 'tab-razones')">Razones Trigonométricas</button>
+                            <button class="tab-btn py-2 px-4 text-gray-600 focus:outline-none transition-colors hover:text-cyan-900" onclick="openTab(event, 'tab-angulos')">Ángulos</button>
+                        </div>
+                        
+                        <div id="tab-pitagoras" class="tab-content active p-4">
+                            <h4 class="text-xl font-bold text-cyan-900 mb-2">Teorema de Pitágoras</h4>
+                            <p class="text-gray-700">En todo triángulo rectángulo, el área del cuadrado construido sobre la hipotenusa es igual a la suma de las áreas de los cuadrados construidos sobre los catetos ($c^2 = a^2 + b^2$). Se utiliza para hallar el lado faltante antes de calcular las funciones trigonométricas.</p>
+                        </div>
+                        
+                        <div id="tab-razones" class="tab-content p-4">
+                            <h4 class="text-xl font-bold text-cyan-900 mb-2">Las 6 Razones</h4>
+                            <ul class="list-disc pl-5 text-gray-700 space-y-1">
+                                <li><strong>Seno:</strong> Opuesto / Hipotenusa</li>
+                                <li><strong>Coseno:</strong> Adyacente / Hipotenusa</li>
+                                <li><strong>Tangente:</strong> Opuesto / Adyacente</li>
+                                <li><strong>Cosecante:</strong> Hipotenusa / Opuesto</li>
+                                <li><strong>Secante:</strong> Hipotenusa / Adyacente</li>
+                                <li><strong>Cotangente:</strong> Adyacente / Opuesto</li>
+                            </ul>
+                        </div>
+                        
+                        <div id="tab-angulos" class="tab-content p-4">
+                            <h4 class="text-xl font-bold text-cyan-900 mb-2">Medición de Ángulos</h4>
+                            <p class="text-gray-700">Existen dos sistemas principales: Los <strong>grados sexagesimales</strong> (una vuelta = 360°) y los <strong>radianes</strong>. Un radián subtiende un arco de longitud igual al radio. Conversión básica: 180° = π [rad].</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="mapa" class="section-content">
+                <div class="max-w-4xl mx-auto">
+                    <div class="mb-8 reveal">
+                        <h2 class="text-3xl font-extrabold text-cyan-900 mb-2 border-b-2 border-cyan-400 pb-2 inline-block">Mapa Estructural</h2>
+                    </div>
+                    <div id="text-mapa" class="hidden">El mapa conceptual muestra la estructura del contenido dividido en Geometría y Trigonometría. En geometría estudiamos las escalas, la semejanza de figuras y el teorema de Thales. En trigonometría abordamos el triángulo rectángulo, el teorema de Pitágoras, las seis razones trigonométricas y la conversión entre grados sexagesimales y radianes.</div>
+                    
+                    <div class="reveal bg-white p-8 rounded-xl shadow border border-gray-100">
+                        <div class="text-center mb-8">
+                            <span class="inline-block bg-cyan-900 text-white px-6 py-3 rounded-full font-bold text-lg shadow-md border border-cyan-700">Resolución de Problemas Matemáticos</span>
+                        </div>
+                        
+                        <div class="map-grid relative">
+                            <div class="bg-cyan-50 p-5 rounded-lg border-l-4 border-cyan-400 shadow-sm flex flex-col items-center text-center card-hover">
+                                <i data-lucide="shapes" class="w-8 h-8 text-cyan-900 mb-2"></i>
+                                <h3 class="font-bold text-cyan-900 mb-3 border-b border-cyan-200 pb-1 w-full">Geometría Plana</h3>
+                                <div class="w-full text-sm text-gray-700 space-y-2">
+                                    <div class="bg-white p-2 rounded shadow-sm">Escalas Numéricas</div>
+                                    <div class="bg-white p-2 rounded shadow-sm">Semejanza de Figuras</div>
+                                    <div class="bg-white p-2 rounded shadow-sm">Teorema de Thales</div>
+                                </div>
+                            </div>
+
+                            <div class="bg-cyan-50 p-5 rounded-lg border-l-4 border-cyan-900 shadow-sm flex flex-col items-center text-center card-hover">
+                                <i data-lucide="triangle-right" class="w-8 h-8 text-cyan-900 mb-2"></i>
+                                <h3 class="font-bold text-cyan-900 mb-3 border-b border-cyan-200 pb-1 w-full">Trigonometría</h3>
+                                <div class="w-full text-sm text-gray-700 space-y-2">
+                                    <div class="bg-white p-2 rounded shadow-sm">Triángulo Rectángulo</div>
+                                    <div class="bg-white p-2 rounded shadow-sm">Teorema de Pitágoras</div>
+                                    <div class="bg-white p-2 rounded shadow-sm">6 Razones Trigonométricas</div>
+                                </div>
+                            </div>
+
+                            <div class="bg-cyan-50 p-5 rounded-lg border-l-4 border-orange-500 shadow-sm flex flex-col items-center text-center card-hover">
+                                <i data-lucide="orbit" class="w-8 h-8 text-cyan-900 mb-2"></i>
+                                <h3 class="font-bold text-cyan-900 mb-3 border-b border-cyan-200 pb-1 w-full">Sistemas de Medición</h3>
+                                <div class="w-full text-sm text-gray-700 space-y-2">
+                                    <div class="bg-white p-2 rounded shadow-sm">Grados Sexagesimales (360°)</div>
+                                    <div class="bg-white p-2 rounded shadow-sm">Radianes (2π rad)</div>
+                                    <div class="bg-white p-2 rounded shadow-sm">Conversión (180° = π rad)</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="evaluacion" class="section-content">
+                <div class="max-w-4xl mx-auto">
+                    <div class="mb-8 reveal">
+                        <h2 class="text-3xl font-extrabold text-cyan-900 mb-2 border-b-2 border-cyan-400 pb-2 inline-block">Evaluación</h2>
+                    </div>
+                    <div id="text-evaluacion" class="hidden">Esta evaluación contiene tres preguntas basadas en el documento estudiado. La primera pregunta es sobre el Teorema de Thales. La segunda pregunta evalúa las razones trigonométricas, específicamente el seno. La tercera pregunta trata sobre la conversión y medida de ángulos en grados sexagesimales.</div>
+
+                    <div class="bg-white p-8 rounded-xl shadow-sm border border-gray-200 reveal">
+                        <p class="text-gray-600 mb-6 font-semibold">Responde las siguientes preguntas seleccionando la alternativa correcta, basándote en la guía teórica estudiada:</p>
+                        
+                        <form id="quiz-form" class="space-y-8">
+                            <div class="p-4 bg-gray-50 rounded-lg border-l-4 border-cyan-400">
+                                <p class="font-bold text-gray-800 mb-3">1. ¿Cuál es el teorema que establece proporciones entre segmentos correspondientes de rectas paralelas cortadas por secantes?</p>
+                                <div class="space-y-2">
+                                    <label class="flex items-center space-x-3 cursor-pointer group">
+                                        <input type="radio" name="q1" value="a" class="form-radio text-cyan-600 focus:ring-cyan-500 h-4 w-4">
+                                        <span class="text-gray-700 group-hover:text-cyan-900">a) Teorema de Pitágoras</span>
+                                    </label>
+                                    <label class="flex items-center space-x-3 cursor-pointer group">
+                                        <input type="radio" name="q1" value="b" class="form-radio text-cyan-600 focus:ring-cyan-500 h-4 w-4">
+                                        <span class="text-gray-700 group-hover:text-cyan-900">b) Teorema de Euclides</span>
+                                    </label>
+                                    <label class="flex items-center space-x-3 cursor-pointer group">
+                                        <input type="radio" name="q1" value="c" class="form-radio text-cyan-600 focus:ring-cyan-500 h-4 w-4">
+                                        <span class="text-gray-700 group-hover:text-cyan-900">c) Teorema General de Thales</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="p-4 bg-gray-50 rounded-lg border-l-4 border-cyan-400">
+                                <p class="font-bold text-gray-800 mb-3">2. En un triángulo rectángulo, la razón entre el cateto opuesto y la hipotenusa corresponde a:</p>
+                                <div class="space-y-2">
+                                    <label class="flex items-center space-x-3 cursor-pointer group">
+                                        <input type="radio" name="q2" value="a" class="form-radio text-cyan-600 focus:ring-cyan-500 h-4 w-4">
+                                        <span class="text-gray-700 group-hover:text-cyan-900">a) Coseno</span>
+                                    </label>
+                                    <label class="flex items-center space-x-3 cursor-pointer group">
+                                        <input type="radio" name="q2" value="b" class="form-radio text-cyan-600 focus:ring-cyan-500 h-4 w-4">
+                                        <span class="text-gray-700 group-hover:text-cyan-900">b) Seno</span>
+                                    </label>
+                                    <label class="flex items-center space-x-3 cursor-pointer group">
+                                        <input type="radio" name="q2" value="c" class="form-radio text-cyan-600 focus:ring-cyan-500 h-4 w-4">
+                                        <span class="text-gray-700 group-hover:text-cyan-900">c) Tangente</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="p-4 bg-gray-50 rounded-lg border-l-4 border-cyan-400">
+                                <p class="font-bold text-gray-800 mb-3">3. ¿A cuántos grados sexagesimales equivale una vuelta completa en la circunferencia?</p>
+                                <div class="space-y-2">
+                                    <label class="flex items-center space-x-3 cursor-pointer group">
+                                        <input type="radio" name="q3" value="a" class="form-radio text-cyan-600 focus:ring-cyan-500 h-4 w-4">
+                                        <span class="text-gray-700 group-hover:text-cyan-900">a) 360°</span>
+                                    </label>
+                                    <label class="flex items-center space-x-3 cursor-pointer group">
+                                        <input type="radio" name="q3" value="b" class="form-radio text-cyan-600 focus:ring-cyan-500 h-4 w-4">
+                                        <span class="text-gray-700 group-hover:text-cyan-900">b) 180°</span>
+                                    </label>
+                                    <label class="flex items-center space-x-3 cursor-pointer group">
+                                        <input type="radio" name="q3" value="c" class="form-radio text-cyan-600 focus:ring-cyan-500 h-4 w-4">
+                                        <span class="text-gray-700 group-hover:text-cyan-900">c) 90°</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-4">
+                                <button type="button" onclick="checkQuiz()" class="bg-cyan-900 hover:bg-cyan-800 text-white font-bold py-2 px-6 rounded-lg transition shadow-md">
+                                    Revisar Respuestas
+                                </button>
+                                <div id="quiz-feedback" class="text-lg"></div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <section id="reflexion" class="section-content">
+                <div class="max-w-4xl mx-auto">
+                    <div class="mb-8 reveal">
+                        <h2 class="text-3xl font-extrabold text-cyan-900 mb-2 border-b-2 border-cyan-400 pb-2 inline-block">Reflexión y Aplicación</h2>
+                    </div>
+
+                    <div id="text-reflexion" class="text-gray-700 text-lg text-justify mb-8 reveal bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                        <p class="mb-4">La utilidad de la geometría y la trigonometría trasciende las aulas y se manifiesta vitalmente en diversas profesiones y actividades cotidianas. Según lo revisado en los contenidos, estas herramientas son pilares en disciplinas como la topografía, la navegación, la arquitectura y la astronomía[cite: 1812]. Permiten, por ejemplo, calcular la altura de un cerro, de un edificio o de un árbol basándose únicamente en la medición de sombras y ángulos de elevación o depresión, sin necesidad de acceder físicamente a la cima[cite: 1885, 1887]. Esto demuestra una eficacia práctica innegable.</p>
+                        
+                        <div class="my-6 flex justify-center w-full bg-gray-50 p-4 rounded-lg border border-gray-200 shadow-sm">
+                                                    </div>
+
+                        <p class="mb-4">Resolver problemas aplicando proporciones y razones trigonométricas exige y fomenta un pensamiento estructurado, lógico y analítico. La rigurosidad matemática requerida para establecer equivalencias, como transformar grados sexagesimales a radianes, o para aplicar correctamente el Teorema de Pitágoras, entrena la mente para la resolución de conflictos complejos. La capacidad de abstraer un problema físico real, modelarlo en un triángulo rectángulo y aplicar identidades pitagóricas para hallar una solución es una competencia invaluable[cite: 1743].</p>
+                        
+                        <p>Ética y educativamente, el dominio de estas herramientas matemáticas empodera al individuo. El documento destaca que el proceso de aprendizaje es personal y requiere dedicación, pero la recompensa es la adquisición de habilidades para comprender el entorno[cite: 1744]. Desde interpretar el plano de una vivienda a escala, hasta calcular distancias en mapas topográficos, la trigonometría se posiciona como una ciencia que no aísla, sino que conecta el intelecto humano con la realidad espacial que habitamos, haciéndonos ciudadanos más competentes.</p>
+                    </div>
+
+                    <div class="reveal mt-8 bg-white rounded-xl shadow border border-gray-200 overflow-hidden">
+                        <div class="bg-cyan-50 p-4 border-b border-gray-200 cursor-pointer flex justify-between items-center" onclick="toggleAccordion('acc-1')">
+                            <h4 class="font-bold text-cyan-900">Aplicación: Ángulos de Elevación y Depresión</h4>
+                            <i id="icon-acc-1" data-lucide="chevron-down" class="text-cyan-900 transition-transform"></i>
+                        </div>
+                        <div id="acc-1" class="p-4 text-gray-700 bg-white hidden">
+                            <p>El <strong>ángulo de elevación</strong> se forma entre la línea horizontal y la línea visual que asciende hacia un objeto (como mirar la cima de un árbol). El <strong>ángulo de depresión</strong> se da cuando el observador mira hacia abajo (como desde un edificio hacia un auto en la calle). Con un solo lado conocido y el ángulo medido con un teodolito, la trigonometría calcula distancias inmensas con una simple función Tangente o Seno.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <footer class="mt-16 text-center text-gray-500 text-sm pb-8">
+                Generado a partir del documento guía del MINEDUC: Geometría y Trigonometría.
+            </footer>
+        </main>
+    </div>
+</div>
+
+<script>
+    // Initialize Lucide Icons
+    lucide.createIcons();
+
+    // Responsive Mobile Menu
+    function toggleMobileMenu() {
+        const menu = document.getElementById('mobile-menu');
+        if(menu.classList.contains('hidden')) {
+            menu.classList.remove('hidden');
+            menu.classList.add('flex');
+        } else {
+            menu.classList.add('hidden');
+            menu.classList.remove('flex');
+        }
+    }
+
+    // Section Switching Logic
+    let currentSection = 'inicio';
+    const sectionData = {
+        inicio: {
+            resumen: "La geometría y trigonometría son claves para resolver problemas reales. Iniciaremos comprendiendo la semejanza de figuras y las escalas numéricas, fundamentos esenciales de la proporcionalidad.",
+            textId: "text-inicio"
+        },
+        teoria: {
+            resumen: "El Teorema de Thales trata de proporciones en rectas paralelas. El Teorema de Pitágoras relaciona catetos e hipotenusa. Las 6 razones trigonométricas vinculan lados y ángulos agudos. Por último, exploramos cómo medir ángulos en grados sexagesimales y radianes.",
+            textId: "text-teoria"
+        },
+        mapa: {
+            resumen: "El mapa conceptual estructura el aprendizaje en tres ramas: Geometría Plana con semejanza y escalas; Trigonometría con triángulos rectángulos y sus seis razones; y finalmente, los Sistemas de Medición angular.",
+            textId: "text-mapa"
+        },
+        evaluacion: {
+            resumen: "Pon a prueba tus conocimientos mediante este cuestionario interactivo de tres preguntas enfocado en el Teorema de Thales, la función Seno y los grados sexagesimales.",
+            textId: "text-evaluacion"
+        },
+        reflexion: {
+            resumen: "Aprender estos conceptos fomenta el pensamiento lógico y analítico. Resulta indispensable en topografía y arquitectura, empoderándonos para modelar y entender nuestro entorno espacial.",
+            textId: "text-reflexion"
+        }
+    };
+
+    function switchSection(sectionId) {
+        // Stop audio if playing
+        stopAudio();
+        
+        // Hide all sections
+        document.querySelectorAll('.section-content').forEach(el => {
+            el.classList.remove('active');
+        });
+        
+        // Remove active class from buttons
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+
+        // Show target section
+        document.getElementById(sectionId).classList.add('active');
+        currentSection = sectionId;
+
+        // Activate corresponding buttons
+        document.querySelectorAll(`.nav-btn[onclick*="${sectionId}"]`).forEach(btn => {
+            btn.classList.add('active');
+        });
+
+        // Retrigger Reveal Animations
+        setTimeout(checkReveal, 100);
+    }
+
+    // Tabs Logic
+    function openTab(evt, tabId) {
+        document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        evt.currentTarget.classList.add('active');
+    }
+
+    // Accordion Logic
+    function toggleAccordion(id) {
+        const el = document.getElementById(id);
+        const icon = document.getElementById('icon-' + id);
+        if(el.classList.contains('hidden')) {
+            el.classList.remove('hidden');
+            icon.style.transform = 'rotate(180deg)';
+        } else {
+            el.classList.add('hidden');
+            icon.style.transform = 'rotate(0deg)';
+        }
+    }
+
+    // Quiz Logic
+    function checkQuiz() {
+        let score = 0;
+        const q1 = document.querySelector('input[name="q1"]:checked');
+        const q2 = document.querySelector('input[name="q2"]:checked');
+        const q3 = document.querySelector('input[name="q3"]:checked');
+        const feedback = document.getElementById('quiz-feedback');
+        
+        if(!q1 || !q2 || !q3) {
+            feedback.innerHTML = '<span class="text-orange-500 font-bold">Por favor responde todas las preguntas.</span>';
+            return;
+        }
+        
+        if(q1.value === 'c') score++; // Thales
+        if(q2.value === 'b') score++; // Seno
+        if(q3.value === 'a') score++; // 360
+        
+        if(score === 3) {
+            feedback.innerHTML = '<span class="text-green-600 font-bold bg-green-50 px-3 py-1 rounded">¡Excelente! Has respondido todas correctamente. (3/3)</span>';
+        } else {
+            feedback.innerHTML = `<span class="text-cyan-900 font-bold bg-cyan-100 px-3 py-1 rounded">Has obtenido ${score} de 3. Revisa la teoría e inténtalo de nuevo.</span>`;
+        }
+    }
+
+    // Progressive Reveal Logic
+    function checkReveal() {
+        const reveals = document.querySelectorAll('.reveal');
+        for (let i = 0; i < reveals.length; i++) {
+            const windowHeight = window.innerHeight;
+            const elementTop = reveals[i].getBoundingClientRect().top;
+            const elementVisible = 50;
+            // Only reveal if inside an active section
+            if (reveals[i].closest('.section-content').classList.contains('active')) {
+                if (elementTop < windowHeight - elementVisible) {
+                    reveals[i].classList.add('active');
+                }
+            }
+        }
+    }
+    window.addEventListener('scroll', checkReveal);
+    window.addEventListener('load', checkReveal);
+
+    // ==========================================
+    // TTS (Text-to-Speech) Logic
+    // ==========================================
+    const synth = window.speechSynthesis;
+    let voices = [];
+    const voiceSelect = document.getElementById('voice-select');
+    const pulseRing = document.getElementById('pulse-ring');
+    const equalizers = document.querySelectorAll('.equalizer-bar');
+
+    function populateVoices() {
+        // Filter Spanish voices
+        voices = synth.getVoices().filter(v => v.lang.startsWith('es'));
+        
+        // Priority to Google voices
+        voices.sort((a, b) => {
+            const aIsGoogle = a.name.toLowerCase().includes('google');
+            const bIsGoogle = b.name.toLowerCase().includes('google');
+            if(aIsGoogle && !bIsGoogle) return -1;
+            if(!aIsGoogle && bIsGoogle) return 1;
+            return 0;
+        });
+        
+        voiceSelect.innerHTML = '';
+        // UI Cleanup: Only show top 2 options
+        const topVoices = voices.slice(0, 2);
+        topVoices.forEach((voice, index) => {
+            const option = document.createElement('option');
+            option.textContent = `${voice.name} (${voice.lang})`;
+            option.value = index;
+            voiceSelect.appendChild(option);
+        });
+    }
+
+    populateVoices();
+    if (speechSynthesis.onvoiceschanged !== undefined) {
+        speechSynthesis.onvoiceschanged = populateVoices;
+    }
+
+    function stopAudio() {
+        synth.cancel();
+        pulseRing.classList.remove('active');
+        equalizers.forEach(eq => eq.classList.remove('active'));
+    }
+
+    function playAudio(text) {
+        stopAudio();
+        if(voices.length === 0 || !text || text.trim() === "") return;
+        
+        const utterance = new SpeechSynthesisUtterance(text);
+        const selectedVoice = voices[voiceSelect.value];
+        if(!selectedVoice) return;
+        
+        utterance.voice = selectedVoice;
+        
+        // Speed conditional strict logic
+        if(selectedVoice.lang === 'es-US' && selectedVoice.name.toLowerCase().includes('google')) {
+            utterance.rate = 1.2;
+        } else {
+            utterance.rate = 1.0;
+        }
+        
+        utterance.onstart = () => {
+            pulseRing.classList.add('active');
+            equalizers.forEach(eq => eq.classList.add('active'));
+        };
+        
+        utterance.onend = () => {
+            stopAudio();
+        };
+        
+        utterance.onerror = () => {
+            stopAudio();
+        };
+        
+        synth.speak(utterance);
+    }
+
+    function playResumen() {
+        const text = sectionData[currentSection].resumen;
+        playAudio(text);
+    }
+
+    function playLectura() {
+        const containerId = sectionData[currentSection].textId;
+        const container = document.getElementById(containerId);
+        if(container) {
+            // Extracción limpia de texto evitando tags y [cite]
+            let rawText = container.innerText;
+            // Limpieza básica de para que no los lea
+            rawText = rawText.replace(/\*\]/g, "");
+            playAudio(rawText);
+        }
+    }
+</script>
+</body>
+</html>
